@@ -1,5 +1,6 @@
 package com.example
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -68,6 +69,7 @@ import com.example.ui.screens.ExportBottomSheet
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LiveStudioScreen
 import com.example.ui.screens.PrismConsoleScreen
+import com.example.ui.screens.ScreenRecorderBottomSheet
 import com.example.ui.theme.ShotCastTheme
 import com.example.ui.viewmodel.CloudAccountViewModel
 import com.example.ui.viewmodel.StudioViewModel
@@ -75,6 +77,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
+import java.io.File
 
 const val ROUTE_STUDIO = "studio_home"
 const val ROUTE_EDITOR = "video_editor"
@@ -126,6 +129,7 @@ fun ShotCastApp(
     val bridgeClients by viewModel.bridgeClients.collectAsStateWithLifecycle()
     val exportState by viewModel.exportState.collectAsStateWithLifecycle()
     val nativeLiveState by viewModel.nativeLiveState.collectAsStateWithLifecycle()
+    val screenRecorderState by viewModel.screenRecorderState.collectAsStateWithLifecycle()
     val youtubeState by viewModel.youtubeState.collectAsStateWithLifecycle()
     val uiMessage by viewModel.uiMessage.collectAsStateWithLifecycle()
     val isMergingClips by viewModel.isMergingClips.collectAsStateWithLifecycle()
@@ -137,6 +141,7 @@ fun ShotCastApp(
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
 
     var showExportSheet by remember { mutableStateOf(false) }
+    var showScreenRecorderSheet by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -277,6 +282,25 @@ fun ShotCastApp(
     }
 
     ShotCastTheme(themeMode = prefs.themeMode) {
+        if (showScreenRecorderSheet) {
+            ScreenRecorderBottomSheet(
+                state = screenRecorderState,
+                onDismiss = { showScreenRecorderSheet = false },
+                onUpdateSettings = viewModel::updateScreenRecordSettings,
+                onOpenRecordingInEditor = { path ->
+                    showScreenRecorderSheet = false
+                    viewModel.createProjectFromUris(
+                        listOf(Uri.fromFile(File(path))),
+                        "تسجيل شاشة"
+                    ) {
+                        navigateTopLevel(ROUTE_EDITOR)
+                    }
+                },
+                onSaveToGallery = viewModel::saveScreenRecordingToGallery,
+                onDeleteRecording = viewModel::deleteScreenRecording,
+                onClearNotices = viewModel::clearScreenRecorderNotices
+            )
+        }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
 
@@ -390,6 +414,11 @@ fun ShotCastApp(
                             onDeleteProject = { viewModel.deleteProject(it) },
                             onOpenPrismConsole = { navigateTopLevel(ROUTE_PRISM) },
                             onOpenLiveStudio = { navigateTopLevel(ROUTE_LIVE_STUDIO) },
+                            onOpenScreenRecorder = {
+                                viewModel.refreshScreenRecordings()
+                                showScreenRecorderSheet = true
+                            },
+                            isScreenRecording = screenRecorderState.isRecording,
                             onOpenExport4K = {
                                 if (activeProject.clips.isNotEmpty()) {
                                     showExportSheet = true
@@ -533,7 +562,12 @@ fun ShotCastApp(
                             onRemoveCustomNewsSource = viewModel::removeCustomNewsSource,
                             onPinBreakingHeadline = viewModel::pinBreakingNewsHeadline,
                             onPrepareSfxPreview = viewModel::prepareSfxPreviewUri,
-                            onClearNotices = viewModel::clearLiveNotices
+                            onClearNotices = viewModel::clearLiveNotices,
+                            isScreenRecording = screenRecorderState.isRecording,
+                            onOpenScreenRecorder = {
+                                viewModel.refreshScreenRecordings()
+                                showScreenRecorderSheet = true
+                            }
                         )
                     }
 

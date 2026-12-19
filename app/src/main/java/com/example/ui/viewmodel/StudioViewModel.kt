@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.compose.ui.text.font.FontFamily
 import com.example.data.local.NewsTickerPrefsStore
 import com.example.data.local.RtmpTargetsStore
+import com.example.data.local.ScreenRecorderPrefsStore
 import com.example.data.local.ShotCastDatabase
 import com.example.data.local.StudioPreferences
 import com.example.data.local.UserPrefsStore
@@ -50,6 +51,8 @@ import com.example.model.PrismDiscoveredHost
 import com.example.model.PrismLiveState
 import com.example.model.PrismProfile
 import com.example.model.PrismSimulcastTarget
+import com.example.model.ScreenRecordSettings
+import com.example.model.ScreenRecorderState
 import com.example.model.SoundEffectItem
 import com.example.model.StreamDeckActionType
 import com.example.model.StreamDeckButton
@@ -61,6 +64,8 @@ import com.example.model.VideoFilterPreset
 import com.example.model.VideoProject
 import com.example.model.YouTubeAccountState
 import com.example.model.YouTubeLiveStreamKey
+import com.example.recorder.ScreenRecorderBus
+import com.example.recorder.ScreenRecorderStorage
 import com.example.ui.theme.StudioThemeMode
 import com.example.prism.PrismBridgeServer
 import com.example.prism.PrismLanScanner
@@ -86,6 +91,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val rtmpTargetsStore = RtmpTargetsStore(context)
     private val watermarkStore = WatermarkPrefsStore(context)
     private val newsTickerStore = NewsTickerPrefsStore(context)
+    private val screenRecorderPrefs = ScreenRecorderPrefsStore(context)
     private val newsRssFetcher = LiveNewsRssFetcher()
     private val youtubeStore = YouTubeAccountStore(context)
     private val youtubeApi = YouTubeApiClient()
@@ -111,6 +117,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     val prismState: StateFlow<PrismLiveState> = prismClient.state
     val exportState: StateFlow<ExportUiState> = exportEngine.exportState
     val nativeLiveState: StateFlow<NativeLiveState> = liveEngine.state
+    val screenRecorderState: StateFlow<ScreenRecorderState> = ScreenRecorderBus.state
 
     private val _youtubeState = MutableStateFlow(
         youtubeStore.loadChannel()?.let { saved ->
@@ -165,6 +172,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         prismClient.loadSimulcastTargets(rtmpTargetsStore.loadTargets())
         liveEngine.updateWatermark(watermarkStore.load())
         liveEngine.updateNewsTicker(newsTickerStore.load())
+        val savedRecorderSettings = screenRecorderPrefs.load()
+        ScreenRecorderBus.update { it.copy(settings = savedRecorderSettings) }
+        refreshScreenRecordings()
         viewModelScope.launch {
             repository.projects.collect { saved ->
                 if (_activeProject.value.id == 0L && _activeProject.value.clips.isEmpty() && saved.isNotEmpty()) {
@@ -1507,6 +1517,59 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         }
         prismClient.pushMediaToPrism(sourceName, selected.uriString, _activeProject.value.linkedPrismScene)
         _uiMessage.value = "تم إرسال '${selected.title}' إلى PRISM Live Studio"
+    }
+
+    // ---- Internal Screen Recorder ----
+
+    fun updateScreenRecordSettings(settings: ScreenRecordSettings) {
+        screenRecorderPrefs.save(settings)
+        ScreenRecorderBus.update { it.copy(settings = settings) }
+    }
+
+    fun refreshScreenRecordings() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val list = ScreenRecorderStorage.listRecordings(context)
+            ScreenRecorderBus.update { it.copy(recordings = list) }
+        }
+    }
+
+    fun saveScreenRecordingToGallery(filePath: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = ScreenRecorderStorage.saveToGallery(context, filePath)
+            if (result.isSuccess) {
+                ScreenRecorderBus.update {
+                    it.copy(
+                        statusMessage = "تم حفظ تسجيل الشاشة في معرض الصور (Movies/CutAndLive)",
+                        errorMessage = null
+                    )
+                }
+            } else {
+                ScreenRecorderBus.update {
+                    it.copy(
+                        errorMessage = "تعذر حفظ الفيديو في المعرض: ${result.exceptionOrNull()?.localizedMessage ?: "خطأ غير معروف"}",
+                        statusMessage = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun deleteScreenRecording(filePath: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val deleted = ScreenRecorderStorage.deleteRecording(filePath)
+            val updatedList = ScreenRecorderStorage.listRecordings(context)
+            ScreenRecorderBus.update {
+                it.copy(
+                    recordings = updatedList,
+                    statusMessage = if (deleted) "تم حذف تسجيل الشاشة" else it.statusMessage,
+                    errorMessage = if (!deleted) "تعذر حذف الملف" else null
+                )
+            }
+        }
+    }
+
+    fun clearScreenRecorderNotices() {
+        ScreenRecorderBus.update { it.copy(statusMessage = null, errorMessage = null) }
     }
 
     private fun updateAndSaveProject(

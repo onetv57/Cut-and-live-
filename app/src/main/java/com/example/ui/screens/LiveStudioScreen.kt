@@ -187,6 +187,8 @@ fun LiveStudioScreen(
     onPinBreakingHeadline: (String) -> Unit = {},
     onPrepareSfxPreview: (BuiltInSfxPreset, (Uri) -> Unit) -> Unit,
     onClearNotices: () -> Unit,
+    isScreenRecording: Boolean = false,
+    onOpenScreenRecorder: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -371,8 +373,26 @@ fun LiveStudioScreen(
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        IconButton(
+                            onClick = onOpenScreenRecorder,
+                            modifier = Modifier.testTag("live_open_screen_recorder_btn")
+                        ) {
+                            Icon(
+                                imageVector = if (isScreenRecording) {
+                                    Icons.Filled.FiberManualRecord
+                                } else {
+                                    Icons.Filled.Videocam
+                                },
+                                contentDescription = "مسجل الشاشة والصوت الداخلي",
+                                tint = if (isScreenRecording) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    studioColors.prismCyan
+                                }
+                            )
+                        }
                         ThemeCycleIconButton(
                             currentMode = themeMode,
                             onSelectMode = onSelectThemeMode

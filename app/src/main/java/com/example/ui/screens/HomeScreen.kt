@@ -36,8 +36,10 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.VideoCall
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -109,6 +111,8 @@ fun HomeScreen(
     onOpenPrismConsole: () -> Unit,
     onOpenLiveStudio: () -> Unit = {},
     onOpenExport4K: () -> Unit = {},
+    onOpenScreenRecorder: () -> Unit = {},
+    isScreenRecording: Boolean = false,
     isLiveStreaming: Boolean = false,
     configuredRtmpCount: Int = 0,
     onQuickConnectProfile: (PrismProfile) -> Unit,
@@ -218,6 +222,13 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
+
+            item {
+                ScreenRecorderHomeCard(
+                    isRecording = isScreenRecording,
+                    onClick = onOpenScreenRecorder
+                )
             }
 
             item {
@@ -964,4 +975,94 @@ private fun LiveStudioAnd4kHomeCard(
         }
     }
 }
+
+@Composable
+private fun ScreenRecorderHomeCard(
+    isRecording: Boolean,
+    onClick: () -> Unit
+) {
+    val studioColors = LocalStudioColors.current
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = if (isRecording) {
+            MaterialTheme.colorScheme.error.copy(alpha = 0.14f)
+        } else {
+            studioColors.surfaceElevated
+        },
+        border = androidx.compose.foundation.BorderStroke(
+            width = if (isRecording) 1.5.dp else 1.dp,
+            color = if (isRecording) {
+                MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
+            } else {
+                studioColors.prismCyan.copy(alpha = 0.35f)
+            }
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .testTag("home_open_screen_recorder_btn")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = if (isRecording) {
+                    MaterialTheme.colorScheme.error.copy(alpha = 0.2f)
+                } else {
+                    studioColors.prismCyan.copy(alpha = 0.16f)
+                }
+            ) {
+                Box(
+                    modifier = Modifier.size(42.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isRecording) Icons.Filled.FiberManualRecord else Icons.Filled.Videocam,
+                        contentDescription = "مسجل الشاشة",
+                        tint = if (isRecording) MaterialTheme.colorScheme.error else studioColors.prismCyan,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (isRecording) "جاري تسجيل الشاشة الآن..." else "مسجل الشاشة والصوت الداخلي",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "سجّل الألعاب والتطبيقات بدقة 1440p / 60fps مع الصوت الداخلي",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (isRecording) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    studioColors.prismCyan.copy(alpha = 0.18f)
+                }
+            ) {
+                Text(
+                    text = if (isRecording) "REC" else "فتح",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isRecording) Color.White else studioColors.prismCyan,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
+            }
+        }
+    }
+}
+
 
