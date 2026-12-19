@@ -1,0 +1,6 @@
+{
+  "name": "Cut And Live",
+  "description": "محرر فيديو احترافي مستوحى من InShot ومدمج مع PRISM Live Studio للتحكم بالمشاهد والبث المتزامن وتصدير المقاطع.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

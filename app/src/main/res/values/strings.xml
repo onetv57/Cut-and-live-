@@ -1,0 +1,100 @@
+<resources>
+    <string name="app_name">Cut And Live</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_editor">المحرر</string>
+    <string name="nav_live_studio">بث مباشر</string>
+    <string name="nav_prism">PRISM مباشر</string>
+
+    <!-- Home / Studio Hub -->
+    <string name="studio_tagline">مونتاج InShot + تكامل PRISM Live Studio</string>
+    <string name="new_video_project">مشروع فيديو جديد</string>
+    <string name="new_photo_reel">فيديو من الصور</string>
+    <string name="connect_prism_now">ربط PRISM Live</string>
+    <string name="recent_projects">المشاريع الأخيرة</string>
+    <string name="prism_quick_profiles">ملفات PRISM المحفوظة</string>
+    <string name="empty_projects_title">لا توجد مشاريع بعد</string>
+    <string name="empty_projects_subtitle">اختر فيديو أو صور من جهازك لبدء المونتاج أو الربط مع البث المباشر في PRISM</string>
+    <string name="open_project">فتح</string>
+    <string name="delete_project">حذف</string>
+
+    <!-- Editor Screen -->
+    <string name="editor_title">محرر الفيديو</string>
+    <string name="add_media">إضافة وسائط</string>
+    <string name="export_video">تصدير</string>
+    <string name="push_to_prism">إرسال إلى PRISM</string>
+    <string name="tool_canvas">الأبعاد</string>
+    <string name="tool_trim">قص</string>
+    <string name="tool_split">تقسيم</string>
+    <string name="tool_filter">فلاتر</string>
+    <string name="tool_text">نص وبث</string>
+    <string name="tool_pip">صورة PIP</string>
+    <string name="tool_speed">السرعة</string>
+    <string name="tool_audio">الصوت</string>
+    <string name="tool_bg">الخلفية</string>
+    <string name="tool_chroma">كروما</string>
+    <string name="tool_templates">القوالب</string>
+    <string name="templates_section_title">قوالب البث والمونتاج الجاهزة</string>
+    <string name="templates_apply_full">تطبيق القالب مع الفلتر والانتقال</string>
+    <string name="templates_main_title_label">العنوان الرئيسي / اسم البرنامج</string>
+    <string name="templates_secondary_label">اليوم / السطر العلوي</string>
+    <string name="templates_meta_label">الوقت / التوقيت</string>
+    <string name="no_clips_hint">اضغط على + لإضافة فيديو أو صور إلى الخط الزمني</string>
+    <string name="add_text_overlay">إضافة نص أو شارة PRISM</string>
+    <string name="overlay_text_hint">اكتب النص الظاهر على الفيديو…</string>
+    <string name="send_overlay_prism">إرسال إلى PRISM Web Overlay</string>
+    <string name="import_font">استيراد خط</string>
+    <string name="fonts_tab">الخطوط</string>
+    <string name="builtin_fonts_title">خطوط مدمجة جاهزة</string>
+    <string name="imported_fonts_title">الخطوط المستوردة</string>
+    <string name="no_imported_fonts_hint">استورد ملفات الخطوط (.ttf أو .otf) من جهازك لتطبيقها فوراً على النصوص والشارات</string>
+
+    <!-- Export Dialog -->
+    <string name="export_settings_title">تصدير الفيديو ودمجه مع PRISM</string>
+    <string name="export_resolution">الدقة</string>
+    <string name="export_fps">معدل الإطارات</string>
+    <string name="start_export">بدء التصدير MP4</string>
+    <string name="exporting_progress">جاري المعالجة والتصدير…</string>
+    <string name="export_complete">اكتمل التصدير بنجاح</string>
+    <string name="share_video">مشاركة الفيديو</string>
+    <string name="send_export_to_prism">بث إلى PRISM Live</string>
+
+    <!-- PRISM Live Studio Console -->
+    <string name="prism_console_title">مركز تحكم PRISM Live Studio</string>
+    <string name="prism_status_connected">متصل بـ PRISM Live Studio</string>
+    <string name="prism_status_connecting">جاري الاتصال بـ PRISM…</string>
+    <string name="prism_status_disconnected">غير متصل عن بُعد بـ PRISM</string>
+    <string name="prism_status_sandbox">وضع المعاينة التجريبية لـ PRISM</string>
+    <string name="prism_connect">اتصال بـ PRISM</string>
+    <string name="prism_disconnect">قطع الاتصال</string>
+    <string name="prism_host_label">عنوان IP للكمبيوتر</string>
+    <string name="prism_port_label">المنفذ</string>
+    <string name="prism_password_label">كلمة المرور (اختياري)</string>
+    <string name="prism_scenes_section">مشاهد PRISM (Scenes)</string>
+    <string name="prism_sources_section">مصادر المشهد (Sources)</string>
+    <string name="prism_audio_section">مازج الصوت (Audio Mixer)</string>
+    <string name="prism_stream_start">بدء البث المتزامن</string>
+    <string name="prism_stream_stop">إيقاف البث</string>
+    <string name="prism_record_start">تسجيل</string>
+    <string name="prism_record_stop">إيقاف التسجيل</string>
+    <string name="prism_studio_mode">وضع الاستوديو (Preview/Program)</string>
+    <string name="prism_mobile_cam">كاميرا الجوال (PRISM Lens)</string>
+    <string name="prism_enable_sandbox">تفعيل معاينة PRISM التجريبية</string>
+    <string name="prism_bridge_section">جسر InShot → PRISM Live</string>
+    <string name="prism_bridge_hint">أرسل النصوص والمقاطع المصدرة والملصقات مباشرة إلى PRISM Web Source و Media Source</string>
+
+    <!-- Multi-Destination RTMP Settings -->
+    <string name="rtmp_settings_title">وجهات البث المتعدد (RTMP)</string>
+    <string name="rtmp_settings_subtitle">بث متزامن إلى YouTube و Twitch و Facebook وغيرها</string>
+    <string name="rtmp_add_destination">إضافة وجهة</string>
+    <string name="rtmp_sync_to_prism">مزامنة الوجهات مع PRISM Live</string>
+    <string name="rtmp_server_url_label">رابط خادم RTMP / RTMPS</string>
+    <string name="rtmp_stream_key_label">مفتاح البث (Stream Key)</string>
+    <string name="rtmp_save_destination">حفظ الوجهة</string>
+    <string name="rtmp_delete_destination">حذف</string>
+    <string name="rtmp_key_configured">جاهز</string>
+    <string name="rtmp_key_missing">أضف المفتاح</string>
+    <string name="rtmp_invalid_url">يجب أن يبدأ الرابط بـ rtmp:// أو rtmps://</string>
+    <string name="rtmp_bandwidth_warning">مجموع معدل البت مرتفع جداً — تأكد من سرعة الرفع لتجنب تقطع البث</string>
+</resources>

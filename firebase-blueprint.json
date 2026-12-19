@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Cut And Live creator account profile synced via Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Account email address."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google avatar URL."
+        },
+        "accountTier": {
+          "type": "string",
+          "enum": ["CREATOR", "PRO"],
+          "description": "Creator tier (immutable by client updates)."
+        },
+        "projectCount": {
+          "type": "integer",
+          "description": "Count of synced projects."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "accountTier",
+        "projectCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudProjectMeta": {
+      "title": "CloudProjectMeta",
+      "description": "Cloud-backed timeline project summary for a Cut And Live creator.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "localProjectId": {
+          "type": "integer",
+          "description": "Local Room project ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title."
+        },
+        "aspectRatioId": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5"],
+          "description": "Canvas aspect ratio identifier."
+        },
+        "filterPresetId": {
+          "type": "string",
+          "description": "Color filter preset identifier."
+        },
+        "clipCount": {
+          "type": "integer",
+          "description": "Number of timeline clips."
+        },
+        "totalDurationMs": {
+          "type": "integer",
+          "description": "Total timeline duration in milliseconds."
+        },
+        "linkedPrismScene": {
+          "type": "string",
+          "description": "Linked PRISM Live Studio scene name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project backup was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project backup was updated."
+        }
+      },
+      "required": [
+        "userId",
+        "localProjectId",
+        "title",
+        "aspectRatioId",
+        "filterPresetId",
+        "clipCount",
+        "totalDurationMs",
+        "linkedPrismScene",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated creator profile document."
+    },
+    "/users/{userId}/cloudProjects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/CloudProjectMeta"
+      },
+      "description": "Owner-isolated cloud project snapshots."
+    }
+  }
+}

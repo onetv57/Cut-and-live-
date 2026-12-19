@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened shared primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation helpers
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.accountTier in ['CREATOR', 'PRO'] &&
+             data.projectCount is int && data.projectCount >= 0 && data.projectCount <= 10000;
+    }
+
+    function isValidCloudProject(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localProjectId is int && data.localProjectId >= 0 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.aspectRatioId in ['16:9', '9:16', '1:1', '4:5'] &&
+             data.filterPresetId is string && data.filterPresetId.size() >= 1 && data.filterPresetId.size() <= 40 &&
+             data.clipCount is int && data.clipCount >= 0 && data.clipCount <= 500 &&
+             data.totalDurationMs is int && data.totalDurationMs >= 0 && data.totalDurationMs <= 86400000 &&
+             data.linkedPrismScene is string && data.linkedPrismScene.size() >= 1 && data.linkedPrismScene.size() <= 120;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'accountTier', 'projectCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'accountTier', 'projectCount', 'createdAt', 'updatedAt']) &&
+                       incoming().accountTier == 'CREATOR' &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().accountTier == existing().accountTier &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'projectCount', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /cloudProjects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll(['userId', 'localProjectId', 'title', 'aspectRatioId', 'filterPresetId', 'clipCount', 'totalDurationMs', 'linkedPrismScene', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'localProjectId', 'title', 'aspectRatioId', 'filterPresetId', 'clipCount', 'totalDurationMs', 'linkedPrismScene', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCloudProject(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(projectId) &&
+                         isValidCloudProject(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['localProjectId', 'title', 'aspectRatioId', 'filterPresetId', 'clipCount', 'totalDurationMs', 'linkedPrismScene', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(projectId);
+      }
+    }
+  }
+}
